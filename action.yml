@@ -4,6 +4,10 @@ inputs:
   source-files:
     description: 'The files/directories to copy to the destination repository. Can have multiple space-separated filenames and globbing.'
     required: true
+  use-checked-out-source:
+    description: 'Use the existing GitHub workspace instead of cloning the source repository. Requires actions/checkout first.'
+    default: 'false'
+    required: false
   destination-username:
     description: 'Name of the destination username/organization'
     required: true
@@ -41,6 +45,7 @@ runs:
     - ${{ inputs.commit-username }}
     - ${{ inputs.commit-email }}
     - ${{ inputs.commit-message }}
+    - ${{ inputs.use-checked-out-source }}
 branding:
   icon: 'git-commit'
   color: 'green'

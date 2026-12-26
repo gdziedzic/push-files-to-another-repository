@@ -13,6 +13,7 @@ DESTINATION_DIRECTORY="$5"
 COMMIT_USERNAME="$6"
 COMMIT_EMAIL="$7"
 COMMIT_MESSAGE="$8"
+USE_CHECKED_OUT_SOURCE="${9:-false}"
 
 if [ -z "$COMMIT_USERNAME" ]
 then
@@ -22,17 +23,26 @@ fi
 CLONE_DIRECTORY=$(mktemp -d)
 
 echo
-echo "##### Cloning source git repository #####"
 # Setup git
 git config --global user.email "$COMMIT_EMAIL"
 git config --global user.name "$COMMIT_USERNAME"
 
-# Remove git directory if it exists to prevent errors
-rm -rf .git
-
-git clone "https://x-access-token:$API_TOKEN_GITHUB@github.com/$GITHUB_REPOSITORY.git" repo
-
-cd repo
+case "$USE_CHECKED_OUT_SOURCE" in
+  true)
+    echo "##### Using checked-out source #####"
+    cd "$GITHUB_WORKSPACE"
+    ;;
+  false)
+    echo "##### Cloning source git repository #####"
+    rm -rf .git
+    git clone "https://x-access-token:$API_TOKEN_GITHUB@github.com/$GITHUB_REPOSITORY.git" repo
+    cd repo
+    ;;
+  *)
+    echo "Invalid use-checked-out-source value: $USE_CHECKED_OUT_SOURCE (expected true or false)" >&2
+    exit 1
+    ;;
+esac
 ls -la
 
 echo
